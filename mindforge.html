@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>MindForge — Memory Training</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131f32;--panel2:#1a2940;--text:#edf3ff;--muted:#9aabc4;--line:#2b3c56;--accent:#80b7ff;--good:#69d5a2;--bad:#ff8e8e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172844 0,#0b1220 55%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.brand{font-size:1.25rem;font-weight:800;letter-spacing:.04em}.brand span{color:var(--accent)}.tag{color:var(--muted);font-size:.85rem}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;margin:.2em 0}.lead{color:var(--muted);max-width:650px}.panel{background:linear-gradient(145deg,#17263b,#111c2d);border:1px solid var(--line);border-radius:20px;padding:24px;margin:18px 0;box-shadow:0 14px 40px #0003}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.tile{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}.tile h3{margin:0 0 5px}.muted{color:var(--muted)}.small{font-size:.88rem}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.space{justify-content:space-between}
+button,select,input{font:inherit}button{border:1px solid #456184;background:#203a5c;color:var(--text);padding:11px 16px;border-radius:11px;cursor:pointer;font-weight:650}button:hover{filter:brightness(1.15)}button.primary{background:#3678c9;border-color:#5598e8}button.ghost{background:transparent;border-color:var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+input{width:100%;background:#0c1727;border:1px solid #40536e;color:var(--text);padding:13px;border-radius:10px;outline:none}input:focus{border-color:var(--accent)}label{display:block;font-weight:650;margin:14px 0 6px}
+.big{font-size:clamp(2rem,7vw,3.6rem);font-weight:800;letter-spacing:.12em;text-align:center;padding:18px 8px;overflow-wrap:anywhere}.center{text-align:center}.progress{height:8px;background:#26364d;border-radius:10px;overflow:hidden;margin:12px 0 20px}.progress>div{height:100%;background:var(--accent);width:0;transition:width .25s}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--muted);font-size:.8rem}.feedback{padding:12px;border-radius:10px;margin:14px 0;background:#1c3045}.feedback.good{border:1px solid #397e68;color:#a9f0d0}.feedback.bad{border:1px solid #8c4b55;color:#ffc0c0}.hidden{display:none!important}.footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:30px}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}.stat{font-size:1.7rem;font-weight:800}.chart{display:flex;align-items:flex-end;gap:5px;height:60px;margin-top:12px}.chart .bar{flex:1;background:var(--accent);border-radius:4px 4px 0 0;transition:height .3s}.chart .bar.zero{background:#26364d}.labels{display:flex;gap:5px;margin-top:5px}.labels span{flex:1;text-align:center;font-size:.62rem;color:var(--muted)}
+.dnb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:16px auto}
+.dnb-cell{aspect-ratio:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:800;color:var(--text);transition:background .12s,border-color .12s,transform .12s}
+.dnb-cell.active{background:#2a5d9e;border-color:var(--accent);box-shadow:0 0 18px #80b7ff44;transform:scale(1.03)}
+.loci-item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0}
+@media(max-width:560px){main{padding:18px 13px 40px}.panel{padding:18px}.top{align-items:flex-start}.top .tag{text-align:right}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand">MIND<span>FORGE</span></div><div class="tag">MEMORY TRAINING · LOCAL FIRST</div></header>
+<section id="home">
+  <p class="pill">PERSONAL TRAINING</p>
+  <h1>Build a stronger<br><span style="color:var(--accent)">memory practice.</span></h1>
+  <p class="lead">A daily workout for working memory, recall and retention. Exercises create fresh practice material each session. Progress stays in this browser.</p>
+  <div class="panel">
+    <div class="row space"><div><h2 style="margin:0">Start a workout</h2><div class="muted small">About 12–15 minutes · 6 to 8 short exercises</div></div><span class="pill" id="streak">0 sessions</span></div>
+    <label for="mode">Choose today's focus</label>
+    <select id="mode" style="width:100%;background:#0c1727;color:var(--text);border:1px solid #40536e;padding:12px;border-radius:10px">
+      <option value="mixed">Mixed workout (recommended)</option><option value="working">Working memory</option><option value="long">Long-term memory</option>
+    </select>
+    <div style="height:14px"></div><button class="primary" id="start">Begin workout</button>
+  </div>
+  <div class="grid">
+    <div class="tile"><div class="pill">01 · WORKING</div><h3>Hold & update</h3><div class="muted small">Sequences, N-back, dual N-back and mental updating.</div></div>
+    <div class="tile"><div class="pill">02 · LONG-TERM</div><h3>Learn & retrieve</h3><div class="muted small">Rotating facts, chunking, memory palace and delayed recall.</div></div>
+    <div class="tile"><div class="pill">03 · PROGRESS</div><h3>Track practice</h3><div class="muted small">Review accuracy and session history over time.</div></div>
+  </div>
+  <div class="panel">
+    <div class="row space"><h2 style="margin:0">Your progress</h2><button class="ghost small" id="reset">Reset history</button></div>
+    <div class="grid" style="margin-top:14px">
+      <div class="tile"><div class="muted small">Sessions · last 7 days</div><div class="stat" id="sessions">0</div><div id="sessionsChart"></div></div>
+      <div class="tile"><div class="muted small">Working-memory accuracy · 7-day</div><div class="stat" id="workscore">—</div><div class="muted small" id="workAll"></div><div id="workChart"></div></div>
+      <div class="tile"><div class="muted small">Long-term recall accuracy · 7-day</div><div class="stat" id="longscore">—</div><div class="muted small" id="longAll"></div><div id="longChart"></div></div>
+    </div>
+    <div id="history" class="muted small" style="margin-top:16px">Complete a workout to see your history.</div>
+  </div>
+</section>
+<section id="game" class="hidden">
+  <div class="row space"><div><span class="pill" id="category">WORKING MEMORY</span><h2 id="exerciseTitle" style="margin:8px 0 0">Exercise</h2></div><div class="pill" id="step">1 / 6</div></div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="panel" id="exercise"></div>
+  <div class="row space"><span class="muted small" id="elapsed">Accuracy first.</span><button class="ghost" id="quit">End workout</button></div>
+</section>
+<section id="done" class="hidden">
+  <p class="pill">SESSION COMPLETE</p><h1>Workout finished.</h1><p class="lead">Review today's practice. Your scores are stored locally in this browser.</p>
+  <div class="panel" id="results"></div><button class="primary" id="homeBtn">Back to dashboard</button>
+</section>
+<div class="footer">MindForge is a practice tool, not a medical assessment. Browser data is stored on this device.</div>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const STORE='mindforge-v2';
+const oldStore='mindforge-v1';
+const load=()=>{try{let v=localStorage.getItem(STORE);if(v)return JSON.parse(v);let old=localStorage.getItem(oldStore);return old?JSON.parse(old):{sessions:[]}}catch{return {sessions:[]}}};
+let db=load(),queue=[],index=0,scores={working:[],long:[]},delayedFacts=[],timer=null,cleanup=null,started=0,current=null;
+const factBank=[
+['Largest planet in our solar system','Jupiter'],['Chemical symbol for gold','Au'],['Author of Hamlet','William Shakespeare'],['Ocean east of Africa','Indian Ocean'],['Square root of 169','13'],['Capital city of Japan','Tokyo'],['Gas plants absorb during photosynthesis','Carbon dioxide'],['The number of sides on a hexagon','6'],['First element on the periodic table','Hydrogen'],['The process plants use to make food','Photosynthesis'],['Painter of the Mona Lisa','Leonardo da Vinci'],['The closest star to Earth','The Sun'],['The hardest natural substance','Diamond'],['Continent containing the Sahara Desert','Africa'],['The value of pi rounded to two decimals','3.14'],['Largest mammal','Blue whale'],['The language primarily spoken in Brazil','Portuguese'],['The organ that pumps blood','Heart'],['The freezing point of water in Celsius','0'],['The planet known as the Red Planet','Mars'],['The number of strings on a standard violin','4'],['Author of Pride and Prejudice','Jane Austen'],['The currency used in Japan','Yen'],['The smallest prime number','2'],['The main gas in Earth’s atmosphere','Nitrogen'],['The instrument used to measure temperature','Thermometer'],['The square root of 225','15'],['The largest ocean on Earth','Pacific Ocean'],['The number of minutes in two hours','120'],['The force that pulls objects toward Earth','Gravity'],['The capital of Canada','Ottawa'],['The metal that is liquid near room temperature','Mercury'],['The number of degrees in a right angle','90'],['The study of earthquakes','Seismology'],['The star at the centre of our solar system','The Sun'],['The natural satellite of Earth','The Moon'],['The shape with eight sides','Octagon'],['The author of The Hobbit','J. R. R. Tolkien'],['The chemical symbol for sodium','Na'],['The largest internal human organ','Liver']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+const pick=a=>a[rand(0,a.length-1)];
+const shuffle=a=>{let x=a.slice();for(let i=x.length-1;i>0;i--){let j=rand(0,i);[x[i],x[j]]=[x[j],x[i]]}return x};
+function save(){localStorage.setItem(STORE,JSON.stringify(db))}
+function clearTimer(){if(timer){clearInterval(timer);clearTimeout(timer);timer=null}if(cleanup){cleanup();cleanup=null}}
+const DAY=86400000;
+function dayKey(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()}
+function last7(){let t=dayKey(new Date()),out=[];for(let i=6;i>=0;i--)out.push({start:t-i*DAY,label:new Date(t-i*DAY).toLocaleDateString(undefined,{weekday:'short'})});return out}
+function perDay(key){let b=last7();db.sessions.forEach(s=>{let k=dayKey(new Date(s.date)),slot=b.find(x=>k>=x.start&&k<x.start+DAY);if(!slot)return;if(key==='sessions')slot.count=(slot.count||0)+1;else{let a=s[key]||[];slot.num=(slot.num||0)+a.reduce((t,x)=>t+(x.correct||0),0);slot.den=(slot.den||0)+a.reduce((t,x)=>t+(x.total||0),0)}});return b}
+function chart(id,buckets,kind){let vals=buckets.map(b=>kind==='pct'?(b.den?b.num/b.den:0):(b.count||0)),max=Math.max(1,...vals);
+ $(id).innerHTML='<div class="chart">'+buckets.map((b,i)=>`<div class="bar${vals[i]?'':' zero'}" style="height:${vals[i]?Math.max(8,vals[i]/max*100):3}%" title="${b.label}: ${kind==='pct'?(b.den?Math.round(b.num/b.den*100)+'%':'—'):(b.count||0)+' session'+((b.count||0)===1?'':'s')}"></div>`).join('')+'</div><div class="labels">'+buckets.map(b=>`<span>${b.label.slice(0,2)}</span>`).join('')+'</div>'}
+function renderDash(){
+ let sb=perDay('sessions'),wb=perDay('working'),lb=perDay('long');
+ $('streak').textContent=db.sessions.length+' sessions';
+ const pct=b=>{let n=b.reduce((t,x)=>t+(x.num||0),0),d=b.reduce((t,x)=>t+(x.den||0),0);return d?Math.round(n/d*100)+'%':'—'};
+ const all=k=>{let a=db.sessions.flatMap(s=>s[k]||[]),n=a.reduce((v,x)=>v+(x.correct||0),0),d=a.reduce((v,x)=>v+(x.total||0),0);return d?Math.round(n/d*100)+'%':'—'};
+ $('sessions').textContent=sb.reduce((t,b)=>t+(b.count||0),0);
+ $('workscore').textContent=pct(wb);$('longscore').textContent=pct(lb);
+ $('workAll').textContent='All-time: '+all('working');$('longAll').textContent='All-time: '+all('long');
+ chart('sessionsChart',sb,'count');chart('workChart',wb,'pct');chart('longChart',lb,'pct');
+ $('history').innerHTML=db.sessions.length?'<b>Recent sessions</b><br>'+db.sessions.slice(-5).reverse().map(s=>`${esc(new Date(s.date).toLocaleDateString())} · ${esc(s.mode)} · ${s.total?Math.round(s.correct/s.total*100):0}% overall`).join('<br>'):'Complete a workout to see your history.';
+}
+function show(id){['home','game','done'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function makeQueue(mode){
+ const w=[{id:'sequence',cat:'working'},{id:'nback',cat:'working'},{id:'math',cat:'working'},{id:'dualnback',cat:'working'}],l=[{id:'learn',cat:'long'},{id:'association',cat:'long'},{id:'palace',cat:'long'},{id:'recall',cat:'long'}];
+ if(mode==='working')return shuffle([...w,{id:'dualnback',cat:'working'},{id:'sequence',cat:'working'}]);
+ if(mode==='long')return [{id:'learn',cat:'long'},...shuffle([{id:'association',cat:'long'},{id:'palace',cat:'long'},{id:'association',cat:'long'},{id:'palace',cat:'long'}]),{id:'recall',cat:'long'}];
+ return [w[0],l[0],w[1],l[1],w[2],l[2],w[3],l[3]];
+}
+function start(){clearTimer();queue=makeQueue($('mode').value);index=0;scores={working:[],long:[]};started=Date.now();delayedFacts=[];show('game');next()}
+function record(correct,total,cat){scores[cat].push({correct,total})}
+function header(item,title,instruction){$('category').textContent=item.cat==='working'?'WORKING MEMORY':'LONG-TERM MEMORY';$('exerciseTitle').textContent=title;$('step').textContent=(index+1)+' / '+queue.length;$('bar').style.width=(index/queue.length*100)+'%';$('elapsed').textContent=instruction||'Accuracy first.'}
+function next(){clearTimer();if(index>=queue.length){finish();return}let item=queue[index++],e=$('exercise');current=item;e.innerHTML='';$('bar').style.width=((index-1)/queue.length*100)+'%';({sequence,nback,math,dualnback,learn,association,palace,recall})[item.id](item,e)}
+function actionButton(text,fn,primary=true){let b=document.createElement('button');b.textContent=text;b.className=primary?'primary':'';b.onclick=fn;return b}
+function input(placeholder='Your answer'){let i=document.createElement('input');i.placeholder=placeholder;i.autocomplete='off';return i}
+function countdown(seconds,onDone,onTick){let t=seconds;onTick(t);timer=setInterval(()=>{t--;onTick(t);if(t<=0){clearInterval(timer);timer=null;onDone()}},1000)}
+function resultPanel(e,correct,total,detail,cat){let ok=correct===total;let f=document.createElement('div');f.className='feedback '+(ok?'good':'bad');f.innerHTML=`${correct} of ${total} correct (${Math.round(correct/total*100)}%).${detail?'<br><span class="small">'+esc(detail)+'</span>':''}`;e.append(f,actionButton('Next exercise',next,true));record(correct,total,cat)}
+function sequence(item,e){
+ const history=db.sessions.flatMap(s=>s.working||[]),rate=history.length?history.reduce((a,x)=>a+x.correct/x.total,0)/history.length:0.65;
+ const length=Math.min(10,Math.max(5,5+Math.floor(db.sessions.length/4)+(rate>.85?1:0)));
+ const nums=Array.from({length},()=>rand(0,9));
+ header(item,'Reverse sequence','Memorise the digits, then enter them in reverse order.');
+ e.innerHTML=`<p class="muted center">Memorise this new sequence. It disappears in ${Math.max(6,length+2)} seconds.</p><div class="big" id="seq">${nums.join(' · ')}</div><p class="center muted small" id="count"></p>`;
+ countdown(Math.max(6,length+2),()=>{$('seq').textContent='? · '.repeat(length).replace(/ · $/,'');$('count').textContent='Enter the sequence backwards.';let box=input('Reversed digits');box.maxLength=length;e.append(box,actionButton('Check answer',()=>{let answer=box.value.replace(/\D/g,'');let target=nums.slice().reverse().join('');resultPanel(e,answer===target?1:0,1,'Correct sequence: '+target,'working')},true))},t=>$('count').textContent=`${t} seconds remaining`);
+}
+function nback(item,e){
+ header(item,'2-back updating','Decide whether each digit matches the one shown two turns earlier.');
+ const rounds=10,seq=[];for(let i=0;i<rounds+2;i++){if(i<2)seq.push(rand(1,9));else if(Math.random()<.35)seq.push(seq[i-2]);else{let n;do{n=rand(1,9)}while(n===seq[i-2]);seq.push(n)}}
+ let pos=0,correct=0,total=0,locked=false;
+ e.innerHTML='<p class="muted center">Watch each digit. The first two are setup; then choose Same or Different. Each digit appears briefly.</p><div class="big" id="nbdigit">Ready when you are</div><div class="center muted" id="nbpos">Press Start when you have finished reading.</div><div class="center" id="nbstart" style="margin-top:18px"></div><div class="row" style="justify-content:center;margin-top:14px" id="nbbuttons"></div>';
+ const startButton=actionButton('Start',begin,true);$('nbstart').append(startButton);
+ const buttons=$('nbbuttons');
+ const same=actionButton('Same',()=>answer(true),true),different=actionButton('Different',()=>answer(false),false);same.disabled=different.disabled=true;buttons.append(same,different);
+ function begin(){
+  $('nbstart').remove();$('nbpos').textContent='Get ready…';startButton.disabled=true;
+  setTimeout(present,650);
+ }
+ function present(){
+  locked=false;$('nbdigit').textContent=seq[pos];$('nbpos').textContent=pos<2?`Setup ${pos+1} of 2`:`Decision ${pos-1} of ${rounds}`;same.disabled=different.disabled=pos<2;
+  timer=setTimeout(()=>{$('nbdigit').textContent='•';if(pos<2){pos++;present()}else{$('nbpos').textContent='Choose Same or Different.'}},850);
+ }
+ function answer(choice){if(locked||pos<2)return;locked=true;clearTimeout(timer);let expected=seq[pos]===seq[pos-2];total++;if(choice===expected)correct++;pos++;if(pos>=seq.length){same.disabled=different.disabled=true;$('nbdigit').textContent='Finished';$('nbpos').textContent='';resultPanel(e,correct,total,'Matches are deliberately mixed into the generated sequence.','working')}else present()}
+}
+
+function math(item,e){
+ header(item,'Mental updating','Keep a running total in your head and apply the operations in order.');
+ let value=rand(18,48),startValue=value,ops=[];for(let i=0;i<5;i++){let n=rand(3,14),add=Math.random()<.5;ops.push([add?'+':'−',n]);value+=add?n:-n}
+ e.innerHTML=`<p class="muted center">Start at <b>${startValue}</b>, then apply these operations in order:</p><div class="big">${ops.map(([op,n])=>op+' '+n).join('  ')}</div><p class="center muted">What is the final total?</p>`;
+ let box=input('Final total');e.append(box,actionButton('Check',()=>resultPanel(e,Number(box.value)===value?1:0,1,'Final total: '+value,'working'),true));
+}
+function dualnback(item,e){
+ const history=db.sessions.flatMap(s=>s.working||[]),rate=history.length?history.reduce((a,x)=>a+x.correct/x.total,0)/history.length:0.65;
+ const nLevel=(db.sessions.length>=4&&rate>=0.85)?3:2;
+ header(item,`Dual ${nLevel}-back`,`Track both grid position and letter simultaneously against ${nLevel} turns ago.`);
+ const letters=['C','F','H','K','L','Q','R','T','X'],rounds=10,posSeq=[],letSeq=[];
+ for(let i=0;i<rounds+nLevel;i++){
+  if(i<nLevel){posSeq.push(rand(0,8));letSeq.push(pick(letters))}
+  else{
+   if(Math.random()<.32)posSeq.push(posSeq[i-nLevel]);else{let p;do{p=rand(0,8)}while(p===posSeq[i-nLevel]);posSeq.push(p)}
+   if(Math.random()<.32)letSeq.push(letSeq[i-nLevel]);else{let l;do{l=pick(letters)}while(l===letSeq[i-nLevel]);letSeq.push(l)}
+  }
+ }
+ let pos=0,posCorrect=0,letCorrect=0,locked=true;
+ e.innerHTML=`<p class="muted center">Watch both the lit square and its letter. After ${nLevel} setup turns, decide whether the <b>Position</b>, <b>Letter</b>, <b>Both</b>, or <b>Neither</b> matches ${nLevel} turns earlier.</p><div class="dnb-grid" id="dnbGrid">${Array.from({length:9},(_,i)=>`<div class="dnb-cell" data-i="${i}"></div>`).join('')}</div><div class="center muted" id="dnbStatus">Press Start when ready.</div><div class="center" id="dnbStart" style="margin-top:16px"></div><div class="row" style="justify-content:center;margin-top:14px" id="dnbButtons"></div><p class="center muted small">Shortcuts: 1 Neither · 2 Position · 3 Letter · 4 Both</p>`;
+ const cells=[...$('dnbGrid').children],startBtn=actionButton('Start',begin,true);
+ $('dnbStart').append(startBtn);
+ const btns=[
+  actionButton('Neither (1)',()=>answer(false,false),false),
+  actionButton('Position (2)',()=>answer(true,false),false),
+  actionButton('Letter (3)',()=>answer(false,true),false),
+  actionButton('Both (4)',()=>answer(true,true),true)
+ ];
+ btns.forEach(b=>{b.disabled=true;$('dnbButtons').append(b)});
+ const onKey=ev=>{
+  if(locked||pos<nLevel)return;
+  if(ev.key==='1')answer(false,false);
+  else if(ev.key==='2')answer(true,false);
+  else if(ev.key==='3')answer(false,true);
+  else if(ev.key==='4')answer(true,true);
+ };
+ document.addEventListener('keydown',onKey);
+ cleanup=()=>document.removeEventListener('keydown',onKey);
+ function begin(){$('dnbStart').remove();$('dnbStatus').textContent='Get ready…';timer=setTimeout(present,650)}
+ function clearCells(){cells.forEach(c=>{c.classList.remove('active');c.textContent=''})}
+ function present(){
+  locked=false;clearCells();
+  const c=cells[posSeq[pos]];c.classList.add('active');c.textContent=letSeq[pos];
+  $('dnbStatus').textContent=pos<nLevel?`Setup ${pos+1} of ${nLevel}`:`Decision ${pos-nLevel+1} of ${rounds}`;
+  btns.forEach(b=>b.disabled=pos<nLevel);
+  timer=setTimeout(()=>{clearCells();if(pos<nLevel){pos++;present()}else $('dnbStatus').textContent='Match from '+nLevel+' turns ago?'},1050);
+ }
+ function answer(pChoice,lChoice){
+  if(locked||pos<nLevel)return;locked=true;clearTimeout(timer);clearCells();
+  const expPos=posSeq[pos]===posSeq[pos-nLevel],expLet=letSeq[pos]===letSeq[pos-nLevel];
+  if(pChoice===expPos)posCorrect++;if(lChoice===expLet)letCorrect++;
+  pos++;
+  if(pos>=posSeq.length){
+   btns.forEach(b=>b.disabled=true);if(cleanup){cleanup();cleanup=null}
+   $('dnbStatus').textContent='Finished';
+   resultPanel(e,posCorrect+letCorrect,rounds*2,`Position: ${posCorrect}/${rounds} · Letter: ${letCorrect}/${rounds} (${nLevel}-back).`,'working');
+  }else present();
+ }
+}
+function learn(item,e){
+ header(item,'Learn & encode','Study these randomly selected facts. You will recall them later in this workout.');
+ delayedFacts=shuffle(factBank).slice(0,5);
+ e.innerHTML='<p class="muted">Read each pair carefully. Try to connect the answer to the question rather than simply repeating it.</p>'+delayedFacts.map(([q,a])=>`<div class="tile" style="margin:8px 0"><b>${esc(q)}</b><div class="muted">${esc(a)}</div></div>`).join('')+'<p class="muted small">Study for about 45 seconds, then continue.</p>';
+ e.append(actionButton('I have studied these',next,true));
+}
+function association(item,e){
+ header(item,'Association & chunking','Group the digits into meaningful chunks, then recall the full sequence.');
+ const length=rand(10,14),digits=Array.from({length},()=>rand(0,9)).join('');
+ e.innerHTML=`<p class="muted center">Study this new number for 12 seconds. Try grouping it into smaller patterns.</p><div class="big" id="chunk">${digits}</div><div class="center muted" id="chunktime"></div>`;
+ countdown(12,()=>{$('chunk').textContent='• '.repeat(length).trim();$('chunktime').textContent='Enter the full number';let box=input(`${length} digits`);box.maxLength=length;e.append(box,actionButton('Check',()=>{let answer=box.value.replace(/\D/g,'');resultPanel(e,answer===digits?1:0,1,'Number: '+digits,'long')},true))},t=>$('chunktime').textContent=`${t} seconds remaining`);
+}
+const palaceRooms=['Front Porch','Kitchen','Library','Greenhouse','Attic','Basement','Balcony','Garage','Study','Dining Room','Hallway','Garden Gate','Rooftop','Workshop','Sunroom','Cellar','Courtyard','Pantry','Staircase','Observatory','Terrace','Foyer','Mudroom','Laundry'];
+const palaceObjects=['compass','lantern','violin','telescope','hourglass','teapot','anchor','umbrella','typewriter','bicycle','candle','microphone','globe','suitcase','paintbrush','binoculars','accordion','keychain','thermometer','backpack','boomerang','tambourine','prism','camera','saxophone','chessboard','helmet','kite','pendulum','stopwatch','windmill','trophy','harmonica','notebook','flashlight','pitcher','metronome','megaphone','snowglobe','scissors','hammer','whistle','bookmark','crown','mirror','bell','ladder','mask'];
+const palaceMods=['glowing','spinning','frozen','floating','ticking','dripping','humming','smoking','golden','miniature','giant','rattling','velvet','crystal','rusty','sparkling','balancing','singing','magnetic','engraved','tilted','painted','hollow','whistling'];
+function palace(item,e){
+ const history=db.sessions.flatMap(s=>s.long||[]),rate=history.length?history.reduce((a,x)=>a+x.correct/x.total,0)/history.length:0.65;
+ const count=(db.sessions.length>=4&&rate>=0.8)?6:5;
+ const rooms=shuffle(palaceRooms).slice(0,count),objs=shuffle(palaceObjects).slice(0,count),mods=shuffle(palaceMods).slice(0,count);
+ const pairs=rooms.map((room,i)=>({room,mod:mods[i],obj:objs[i]}));
+ header(item,'Memory palace','Picture each vivid object inside its room, clear short-term rehearsal, then recall.');
+ e.innerHTML=`<p class="muted">Create a mental image of each <b>object</b> inside its <b>room</b>. You will have a brief mental reset before recalling them in shuffled order.</p>`+pairs.map((p,i)=>`<div class="loci-item"><b>${i+1}. ${esc(p.room)}</b><span style="color:var(--accent);font-weight:650">${esc(p.mod)} ${esc(p.obj)}</span></div>`).join('')+`<p class="muted small" id="palaceTime"></p>`;
+ const readyBtn=actionButton('I have pictured these',()=>{clearTimer();interference()},true);
+ e.append(readyBtn);
+ countdown(30,()=>{interference()},t=>{const el=$('palaceTime');if(el)el.textContent=`Auto-advancing in ${t} seconds`});
+ function interference(){
+  clearTimer();
+  const a=rand(14,39),b=rand(7,19),ans=a+b;
+  e.innerHTML=`<p class="muted center">Quick mental reset to clear short-term rehearsal before recall:</p><div class="big">${a} + ${b} = ?</div>`;
+  const box=input('Enter sum'),msg=document.createElement('p');msg.className='muted small center';
+  e.append(msg,box,actionButton('Continue to recall',()=>{
+   if(Number(box.value.trim())!==ans){msg.textContent='Double-check that sum to reset short-term focus.';box.focus();return}
+   recallPhase();
+  },true));
+  box.focus();
+ }
+ function recallPhase(){
+  const shuffled=shuffle(pairs);
+  e.innerHTML='<p class="muted">Rooms are shown in a new order. Type the object placed in each room (the object noun alone is enough).</p>';
+  const boxes=shuffled.map(p=>{
+   const wrap=document.createElement('div'),lab=document.createElement('label'),box=input('Object name');
+   lab.textContent=p.room;wrap.append(lab,box);e.append(wrap);return {p,box};
+  });
+  e.append(actionButton('Check memory palace',()=>{
+   let n=0;
+   boxes.forEach(({p,box})=>{
+    const val=box.value.trim().toLowerCase().replace(/[^a-z\s]/g,'').replace(/\s+/g,' ');
+    const full=`${p.mod} ${p.obj}`;
+    if(val&&(val===p.obj||val===full||val.split(' ').includes(p.obj)))n++;
+   });
+   resultPanel(e,n,pairs.length,'Key: '+pairs.map(p=>`${p.room} → ${p.mod} ${p.obj}`).join(' · '),'long');
+  },true));
+  if(boxes[0])boxes[0].box.focus();
+ }
+}
+function recall(item,e){
+ header(item,'Delayed recall','Recall the facts you studied earlier. Enter as many answers as you can.');
+ if(!delayedFacts.length){delayedFacts=shuffle(factBank).slice(0,5)}
+ e.innerHTML='<p class="muted">Try to answer from memory before checking. Answers are matched flexibly for capitalisation and surrounding spaces.</p>';
+ let boxes=[];delayedFacts.forEach(([q])=>{let wrap=document.createElement('div'),lab=document.createElement('label'),box=input('Recall the answer');lab.textContent=q;wrap.append(lab,box);e.append(wrap);boxes.push(box)});
+ e.append(actionButton('Check recall',()=>{let n=0;boxes.forEach((b,i)=>{let answer=b.value.trim().toLowerCase().replace(/[.,!?]/g,''),target=delayedFacts[i][1].trim().toLowerCase().replace(/[.,!?]/g,'');if(answer&& (answer===target || target.includes(answer)&&answer.length>=4))n++});resultPanel(e,n,delayedFacts.length,'Answers: '+delayedFacts.map(x=>x[1]).join(' · '),'long')},true));
+}
+function finish(){
+ clearTimer();const all=[...scores.working,...scores.long],correct=all.reduce((a,x)=>a+x.correct,0),total=all.reduce((a,x)=>a+x.total,0);
+ const s={date:new Date().toISOString(),mode:$('mode').value,working:scores.working,long:scores.long,correct,total};db.sessions.push(s);save();
+ $('bar').style.width='100%';$('results').innerHTML=`<div class="grid"><div class="tile"><div class="muted small">Overall accuracy</div><div class="stat">${total?Math.round(correct/total*100)+'%':'—'}</div></div><div class="tile"><div class="muted small">Working-memory accuracy</div><div class="stat">${scores.working.length?Math.round(scores.working.reduce((a,x)=>a+x.correct,0)/scores.working.reduce((a,x)=>a+x.total,0)*100)+'%':'—'}</div></div><div class="tile"><div class="muted small">Long-term-memory accuracy</div><div class="stat">${scores.long.length?Math.round(scores.long.reduce((a,x)=>a+x.correct,0)/scores.long.reduce((a,x)=>a+x.total,0)*100)+'%':'—'}</div></div></div><hr><p class="muted">Practice tip: revisit difficult material after a longer delay. Scores describe performance on these exercises, not a clinical measure of memory.</p>`;
+ renderDash();show('done')
+}
+$('start').onclick=start;$('homeBtn').onclick=()=>{clearTimer();show('home');renderDash()};$('quit').onclick=()=>{if(confirm('End this workout without saving the session?')){clearTimer();show('home');renderDash()}};$('reset').onclick=()=>{if(confirm('Delete all MindForge history stored in this browser?')){db={sessions:[]};save();renderDash()}};renderDash();
+})();
+</script>
+</body>
+</html>
