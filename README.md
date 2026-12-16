@@ -5,7 +5,7 @@ A daily workout for working memory, recall and retention. MindForge is a single 
 ## Getting started
 
 1. Download or clone this repository.
-2. Open `mindforge.html` in any modern browser.
+2. Open `src/index.html` in any modern browser.
 3. Choose today's focus and press **Begin workout**.
 
 A full workout takes about 12–15 minutes and contains six to eight short exercises.
